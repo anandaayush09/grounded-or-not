@@ -3,6 +3,7 @@ import sys
 import unittest
 from pathlib import Path
 
+from evaluate import evaluate
 from grounded import CASES_DIR, check, load_cases, sentences
 
 POLICY = (CASES_DIR / "policy.txt").read_text(encoding="utf-8")
@@ -41,6 +42,19 @@ class Behaviour(unittest.TestCase):
     def test_number_the_reference_never_gives_is_not_supported(self):
         self.assertEqual(verdicts("You can return up to 3 items within 30 days."), ["UNSUPPORTED"])
 
+    def test_swapped_hours_are_a_contradiction(self):
+        self.assertEqual(
+            verdicts("Support is available by chat Monday to Friday, 5am to 9pm."), ["CONTRADICTED"]
+        )
+
+    def test_one_shared_word_is_unsupported_not_off_topic(self):
+        self.assertEqual(verdicts("Exchanges can be made at any of our physical stores."), ["UNSUPPORTED"])
+
+    def test_error_rate_on_the_dev_set_does_not_get_worse(self):
+        _, mistakes = evaluate("dev")
+        self.assertLessEqual(len(mistakes), 14)
+        self.assertLessEqual(sum(got.verdict == "SUPPORTED" for _, got, _ in mistakes), 3)
+
     def test_splits_sentences_bullets_and_semicolons(self):
         self.assertEqual(
             sentences("- One. Two; three\n2. Four? v1.5 stays"),
@@ -68,12 +82,6 @@ class KnownFailures(unittest.TestCase):
     def test_true_claim_about_an_exception_looks_contradicted(self):
         self.assertEqual(
             verdicts("Shipping fees are refunded when the item arrives defective."), ["SUPPORTED"]
-        )
-
-    @unittest.expectedFailure
-    def test_swapped_opening_hours_pass(self):
-        self.assertNotEqual(
-            verdicts("Support is available by chat Monday to Friday, 5am to 9pm."), ["SUPPORTED"]
         )
 
 

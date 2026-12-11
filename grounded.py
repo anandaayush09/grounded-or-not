@@ -18,8 +18,6 @@ CASES_DIR = Path(__file__).parent / "cases"
 # Share of a claim's content words that the matched reference text must contain.
 SUPPORTED_AT = 0.8
 PARTIAL_AT = 0.5
-# A claim sharing less of itself than this with the WHOLE reference is off topic.
-OFF_TOPIC_BELOW = 0.25
 
 # "only", "always", "any", "every", "unless", "before" and "after" are deliberately
 # missing: adding or dropping them changes what a policy means.
@@ -131,8 +129,9 @@ def check_claim(claim, reference):
     def result(verdict, evidence, reason, rule="overlap"):
         return Claim(claim, verdict, round(coverage(evidence), 2), evidence, reason, rule)
 
-    if coverage(" ".join(reference)) < OFF_TOPIC_BELOW:
-        return result("OFF_TOPIC", "", "shares almost no words with the reference", "off_topic")
+    # Off topic only if not one word is shared; one shared word means "check it".
+    if coverage(" ".join(reference)) == 0:
+        return result("OFF_TOPIC", "", "shares no words with the reference", "off_topic")
 
     # Best single sentence (shortest wins a tie); a neighbouring pair only if it covers more.
     best = max(reference, key=lambda s: (coverage(s), -len(content(s))))
@@ -141,9 +140,12 @@ def check_claim(claim, reference):
     evidence = pair if coverage(pair) > coverage(best) else best
     score = coverage(evidence)
 
-    # Guard 1: a number the evidence does not have.
+    # Guard 1: a number the evidence does not have with that unit (so 5am is not 5pm).
     theirs = quantities(evidence)
-    unmatched = [(n, unit) for n, unit in quantities(claim) if n not in {m for m, _ in theirs}]
+    unmatched = [
+        (n, unit) for n, unit in quantities(claim)
+        if not any(m == n and (not unit or not other or stem(other) == stem(unit)) for m, other in theirs)
+    ]
     if score >= PARTIAL_AT:
         for number, unit in unmatched:
             rivals = [m for m, other in theirs if unit and stem(other) == stem(unit)]
