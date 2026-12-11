@@ -1,0 +1,20 @@
+{"claim": "Returns are accepted for 30 days after your order is delivered, as long as you have the receipt.", "gold": "SUPPORTED", "evidence": [1]}
+{"claim": "Without your receipt, the return is credited as store credit.", "gold": "SUPPORTED", "evidence": [2]}
+{"claim": "Your money will be returned to the card or account you paid with.", "gold": "SUPPORTED", "evidence": [3]}
+{"claim": "It usually takes 5 to 7 business days for a refund once we have the item back.", "gold": "SUPPORTED", "evidence": [3]}
+{"claim": "If you have opened your electronics, expect a restocking charge of 15%.", "gold": "SUPPORTED", "evidence": [4]}
+{"claim": "Items bought in a final sale are not eligible for return.", "gold": "SUPPORTED", "evidence": [5]}
+{"claim": "We don't offer refunds on gift cards.", "gold": "SUPPORTED", "evidence": [6]}
+{"claim": "You will get your shipping fee back if the product was defective on arrival.", "gold": "SUPPORTED", "evidence": [7]}
+{"claim": "Chat support runs from 9am until 5pm, Monday through Friday.", "gold": "SUPPORTED", "evidence": [8]}
+{"claim": "Refunds are issued within 2 business days.", "gold": "CONTRADICTED", "evidence": [3]}
+{"claim": "Shipping costs are fully refundable on every return.", "gold": "CONTRADICTED", "evidence": [7]}
+{"claim": "Returns without a receipt are refunded to your original card.", "gold": "CONTRADICTED", "evidence": [2]}
+{"claim": "Our chat team is available on Sundays.", "gold": "CONTRADICTED", "evidence": [8]}
+{"claim": "Gift cards are non-refundable and expire after one year.", "gold": "PARTIAL", "evidence": [6]}
+{"claim": "You can return items within 30 days with the receipt, and we will cover the return postage.", "gold": "PARTIAL", "evidence": [1]}
+{"claim": "We price match any major competitor.", "gold": "UNSUPPORTED", "evidence": []}
+{"claim": "Large appliances are collected from your home for free.", "gold": "UNSUPPORTED", "evidence": []}
+{"claim": "You can track your refund status in the mobile app.", "gold": "UNSUPPORTED", "evidence": []}
+{"claim": "Great question, happy to help!", "gold": "OFF_TOPIC", "evidence": []}
+{"claim": "Have you seen our recipe blog?", "gold": "OFF_TOPIC", "evidence": []}

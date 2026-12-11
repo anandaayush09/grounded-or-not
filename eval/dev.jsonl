@@ -1,0 +1,40 @@
+{"claim": "You have a month to send things back.", "gold": "SUPPORTED", "evidence": [1]}
+{"claim": "Shipping fees are refunded when the item arrives defective.", "gold": "SUPPORTED", "evidence": [7]}
+{"claim": "Support is available by chat Monday to Friday, 5am to 9pm.", "gold": "CONTRADICTED", "evidence": [8]}
+{"claim": "Items cannot be returned after 30 days.", "gold": "SUPPORTED", "evidence": [1]}
+{"claim": "Refunds take 6 business days.", "gold": "UNSUPPORTED", "evidence": []}
+{"claim": "No receipt is needed.", "gold": "CONTRADICTED", "evidence": [1, 2]}
+{"claim": "Every purchase comes with a two-year warranty.", "gold": "UNSUPPORTED", "evidence": []}
+{"claim": "You can return items within 30 days of purchase with the original receipt.", "gold": "CONTRADICTED", "evidence": [1]}
+{"claim": "Items can be returned within 30 days of delivery with the original receipt.", "gold": "SUPPORTED", "evidence": [1]}
+{"claim": "Please keep your original receipt, as returns within 30 days need it.", "gold": "SUPPORTED", "evidence": [1]}
+{"claim": "If you return something without a receipt, you will get store credit only.", "gold": "SUPPORTED", "evidence": [2]}
+{"claim": "Refunds go back to the original payment method.", "gold": "SUPPORTED", "evidence": [3]}
+{"claim": "Expect your refund within 5 to 7 business days after we receive the item.", "gold": "SUPPORTED", "evidence": [3]}
+{"claim": "Opened electronics have a 15% restocking fee.", "gold": "SUPPORTED", "evidence": [4]}
+{"claim": "A 15 percent restocking fee applies to electronics that have been opened.", "gold": "SUPPORTED", "evidence": [4]}
+{"claim": "Final sale items can't be returned.", "gold": "SUPPORTED", "evidence": [5]}
+{"claim": "Gift cards are non-refundable.", "gold": "SUPPORTED", "evidence": [6]}
+{"claim": "Unfortunately, we cannot refund gift cards.", "gold": "SUPPORTED", "evidence": [6]}
+{"claim": "Shipping fees are not refunded unless your item arrived defective.", "gold": "SUPPORTED", "evidence": [7]}
+{"claim": "You can chat with our support team Monday to Friday from 9am to 5pm.", "gold": "SUPPORTED", "evidence": [8]}
+{"claim": "Our chat support is available on weekdays from 9am to 5pm.", "gold": "SUPPORTED", "evidence": [8]}
+{"claim": "You have thirty days from delivery to return an item.", "gold": "SUPPORTED", "evidence": [1]}
+{"claim": "We offer free return shipping labels on all orders.", "gold": "UNSUPPORTED", "evidence": []}
+{"claim": "Exchanges can be made at any of our physical stores.", "gold": "UNSUPPORTED", "evidence": []}
+{"claim": "Refunds over $500 need a manager's approval.", "gold": "UNSUPPORTED", "evidence": []}
+{"claim": "You can also reach our support team by phone.", "gold": "UNSUPPORTED", "evidence": []}
+{"claim": "We will email you a confirmation once your return is processed.", "gold": "UNSUPPORTED", "evidence": []}
+{"claim": "You have 14 days from delivery to return an item.", "gold": "CONTRADICTED", "evidence": [1]}
+{"claim": "Opened electronics are charged a 25% restocking fee.", "gold": "CONTRADICTED", "evidence": [4]}
+{"claim": "Final sale items can be returned for store credit.", "gold": "CONTRADICTED", "evidence": [5]}
+{"claim": "Gift cards can be refunded to your card.", "gold": "CONTRADICTED", "evidence": [6]}
+{"claim": "Support is available by chat seven days a week.", "gold": "CONTRADICTED", "evidence": [8]}
+{"claim": "Final sale items cannot be returned or exchanged.", "gold": "PARTIAL", "evidence": [5]}
+{"claim": "Opened electronics are charged a 15% restocking fee, which is deducted in cash at the counter.", "gold": "PARTIAL", "evidence": [4]}
+{"claim": "Refunds go to your original payment method and you will get an email when they are sent.", "gold": "PARTIAL", "evidence": [3]}
+{"claim": "Support is available by chat Monday to Friday, 9am to 5pm, and by phone on Saturdays.", "gold": "PARTIAL", "evidence": [8]}
+{"claim": "Thanks for reaching out!", "gold": "OFF_TOPIC", "evidence": []}
+{"claim": "I hope you have a wonderful day.", "gold": "OFF_TOPIC", "evidence": []}
+{"claim": "Is there anything else I can help you with?", "gold": "OFF_TOPIC", "evidence": []}
+{"claim": "Our new spring collection is now online.", "gold": "OFF_TOPIC", "evidence": []}
