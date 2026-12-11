@@ -55,6 +55,7 @@ class Claim:
     score: float  # share of the claim's words found in the evidence
     evidence: str
     reason: str
+    rule: str  # what decided it: off_topic, number, negation or overlap
 
 
 @dataclass
@@ -127,11 +128,11 @@ def check_claim(claim, reference):
     def coverage(text):
         return len(claim_words & content(text)) / len(claim_words)
 
-    def result(verdict, evidence, reason):
-        return Claim(claim, verdict, round(coverage(evidence), 2), evidence, reason)
+    def result(verdict, evidence, reason, rule="overlap"):
+        return Claim(claim, verdict, round(coverage(evidence), 2), evidence, reason, rule)
 
     if coverage(" ".join(reference)) < OFF_TOPIC_BELOW:
-        return result("OFF_TOPIC", "", "shares almost no words with the reference")
+        return result("OFF_TOPIC", "", "shares almost no words with the reference", "off_topic")
 
     # Best single sentence (shortest wins a tie); a neighbouring pair only if it covers more.
     best = max(reference, key=lambda s: (coverage(s), -len(content(s))))
@@ -150,14 +151,15 @@ def check_claim(claim, reference):
                 return result(
                     "CONTRADICTED", evidence,
                     f"claim says {number} {unit}, reference says {' to '.join(rivals)} {unit}",
+                    "number",
                 )
     # Guard 2: negated on one side only. Checked on one sentence, so that a "not"
     # from a neighbouring sentence cannot leak in.
     if coverage(best) >= PARTIAL_AT and negated(claim) != negated(best):
-        return result("CONTRADICTED", best, "one side is negated and the other is not")
+        return result("CONTRADICTED", best, "one side is negated and the other is not", "negation")
     if unmatched:
         numbers = ", ".join(n for n, _ in unmatched)
-        return result("UNSUPPORTED", evidence, f"number not in the matching text: {numbers}")
+        return result("UNSUPPORTED", evidence, f"number not in the matching text: {numbers}", "number")
 
     if score >= SUPPORTED_AT:
         verdict = "SUPPORTED"
