@@ -1,16 +1,18 @@
 # Grounded or not
 
-Give it a reference document and an AI answer. It says, claim by claim, what the document supports.
+A support assistant is supposed to answer from the policy. Sometimes it adds things the policy never says, and it sounds just as sure when it does.
 
-Python standard library only, nothing to install (tested on 3.12). From this folder:
+This is a small checker for that. Give it the policy and the assistant's answer, and it goes through the answer one claim at a time: is this in the document or not, and which line says so?
+
+## Try it
+
+You only need Python (I used 3.12). There is nothing to install.
 
 ```
-python grounded.py --demo     # run the six example cases
-python -m unittest            # run the tests
-python evaluate.py            # measure the error rate
+python grounded.py --demo
 ```
 
-Check your own text (each argument is a file path or the text itself):
+Or give it your own text. Each argument can be a file or the text itself:
 
 ```
 python grounded.py cases/policy.txt "You can return items within 60 days." --require "original receipt"
@@ -24,79 +26,74 @@ python grounded.py cases/policy.txt "You can return items within 60 days." --req
 0 of 1 claims supported
 ```
 
-Add `--json` for machine-readable output, or call `check(reference, answer, required_facts)` from Python.
+Tests run with `python -m unittest`. There is also `--json`, or you can call `check(reference, answer, required_facts)` from Python.
 
-## How it works
+## How it decides
 
-1. Each sentence (or bullet, or `;` part) of the answer is one claim.
-2. Words are normalised: lowercase, `thirty` to `30`, filler words dropped, endings trimmed so `returned` matches `returns`.
-3. The evidence is the reference sentence, or pair of neighbouring sentences, that contains the most of the claim's words. That share is the score.
-4. Two guards catch near-misses that score high but are wrong: a **changed number** (60 days vs 30 days) and a **flipped negation** (refundable vs non-refundable).
+I kept it simple on purpose: no model and no API, so every verdict can be traced back to a rule.
 
-| Verdict | Meaning |
+Each sentence of the answer is treated as one claim. The checker finds the part of the policy that shares the most words with it, and scores how much of the claim that covers.
+
+Word overlap alone has an obvious hole: "60 days" and "30 days" look almost identical. So two extra checks run on top of the score, one for a **changed number** and one for a **flipped "not"**.
+
+| Verdict | What it means |
 |---|---|
-| `SUPPORTED` | score 0.8 or more, and no guard fired |
-| `PARTIAL` | score 0.5 to 0.8: part of the claim is not in the evidence |
-| `UNSUPPORTED` | score under 0.5, or a number the evidence does not give |
-| `CONTRADICTED` | a guard fired |
-| `OFF_TOPIC` | the claim shares no words with the whole reference |
+| `SUPPORTED` | at least 80% of the claim is there, and neither check objects |
+| `PARTIAL` | between 50% and 80%: part of it isn't in the policy |
+| `UNSUPPORTED` | less than 50%, or a number the policy doesn't give |
+| `CONTRADICTED` | a number or a "not" disagrees with the policy |
+| `OFF_TOPIC` | not a single word in common with the policy |
 
-`--require` lists facts the answer must mention. Any it leaves out is reported as `MISSING`.
+With `--require` you can also list facts a good answer must mention. Anything left out shows up as `MISSING`.
 
-## The cases
+## Examples
 
-All six use one made-up returns policy, [cases/policy.txt](cases/policy.txt). Each JSON file holds the answer and the verdicts I expect.
+The policy is a made-up one about returns: [cases/policy.txt](cases/policy.txt).
 
-| Case | What the answer does | Verdicts |
+| Case | The answer | Result |
 |---|---|---|
-| [supported](cases/1_supported.json) | restates the policy | 3 supported |
-| [unsupported](cases/2_unsupported.json) | invents perks | 2 unsupported |
-| [in between](cases/3_in_between.json) | one true claim, one half true, one invented | supported, partial, unsupported |
-| [contradicts](cases/4_contradicts.json) | changes a number, flips a rule | 2 contradicted |
-| [off topic](cases/5_off_topic.json) | talks about coffee and Wi-Fi | 2 off topic |
-| [missing fact](cases/6_missing_fact.json) | true, but drops the receipt condition | supported, 1 missing |
+| [supported](cases/1_supported.json) | restates the policy | all 3 supported |
+| [unsupported](cases/2_unsupported.json) | invents perks | both unsupported |
+| [in between](cases/3_in_between.json) | one true, one half true, one invented | supported, partial, unsupported |
+| [contradicts](cases/4_contradicts.json) | changes a number, flips a rule | both contradicted |
+| [off topic](cases/5_off_topic.json) | talks about coffee and Wi-Fi | both off topic |
+| [missing fact](cases/6_missing_fact.json) | true, but leaves out the receipt | supported, 1 missing |
 
-The thresholds were set with these cases in view, so passing them shows the code does what I intended, not that it is accurate on new answers.
+## How often is it wrong?
 
-## Measuring it
+All six examples pass, but that mostly shows the code does what it was written to do. For a better picture there are 60 more labelled answers in [eval/](eval/):
 
-Six passing cases say little about how often the checker is wrong, so there are 60 more labelled answers: 40 in [eval/dev.jsonl](eval/dev.jsonl) to choose fixes from, and 20 in [eval/holdout.jsonl](eval/holdout.jsonl) only to measure. They are made-up answers, written and labelled alongside the rules, not real customer logs, and the dev set deliberately includes failures I already knew about. The labels were committed before the checker was run on them.
+```
+python evaluate.py
+```
 
-| | Wrong verdicts, before | after | False passes, before | after |
-|---|---|---|---|---|
-| dev (40) | 18 (45%) | 14 (35%) | 4 | 3 |
-| holdout (20) | 13 (65%) | 12 (60%) | 0 | 0 |
-
-A false pass is a wrong answer marked supported. Before the fix, the dev mistakes by cause were: word-overlap score 9, off-topic cutoff 5, negation rule 2, number rule 2.
-
-What I changed:
-- **Off topic** now means not one word is shared (it was under 25%). Invented policy claims were being filed as off topic.
-- **Numbers** must match with their unit, so 5am no longer matches 5pm.
-
-What I tried and rejected:
-- Lowering the pass mark from 0.8 to 0.65 also fixed three mistakes, but it makes passing easier, which is the risky direction.
-- Requiring every word cut false passes on dev from 4 to 1, but failed five more true answers.
-
-The biggest group, word overlap, is mostly still there: I found no rule change that shrank it safely. The holdout moved by one answer, too little to call an improvement. It passed only 2 of the 9 true answers there, so anything not marked supported still needs a person.
-
-## Where it gets it wrong
-
-It matches words, not meaning. These are real outputs. The first two are pinned as expected failures in the tests.
-
-| Answer | It says | Why that is wrong |
+| | Wrong verdicts | Wrong answers it let through as supported |
 |---|---|---|
-| "You have a month to send things back." | off topic | a fair paraphrase with no shared words |
-| "Shipping fees are refunded when the item arrives defective." | contradicted | true: it is the `unless` exception |
-| "Items cannot be returned after 30 days." | contradicted | a true restatement with a negation |
+| 40 answers used to improve it | 14 (35%) | 3 |
+| 20 answers held back | 12 (60%) | 0 |
+
+The second row is the more honest one, and it isn't flattering. The checker is strict: it passed only 2 of the 9 true answers in that set, mostly because they were worded differently from the policy. So I'd trust it to point a person at doubtful answers, not to approve answers on its own.
+
+These are invented answers, written and labelled alongside the rules, not real support logs.
+
+One trade-off worth mentioning: lowering the pass mark would have fixed a few of the wrong rejections, but it also makes it easier for a wrong answer to slip through. For a support team that is the worse mistake, so the mark stays at 80%.
+
+## Where it trips up
+
+It matches words, not meaning. These are all real outputs:
+
+| Answer | Verdict | The problem |
+|---|---|---|
+| "You have a month to send things back." | off topic | fair paraphrase, but no words in common |
+| "Shipping fees are refunded when the item arrives defective." | contradicted | true, it's the "unless" exception |
+| "Items cannot be returned after 30 days." | contradicted | true, just said with a "not" |
 | "Return items within 30 days of purchase with the original receipt." | supported | the policy counts from delivery, not purchase |
-| "Refunds take 6 business days." | contradicted | 6 is inside "5-7"; ranges are not understood |
-| "No receipt is needed." | partial | it goes against the policy |
-| "Every purchase comes with a two-year warranty." | off topic | on topic but invented, so it should be unsupported |
+| "Refunds take 6 business days." | contradicted | 6 is within "5-7", and it doesn't understand ranges |
+| "No receipt is needed." | partial | this goes against the policy |
+| "Every purchase comes with a two-year warranty." | off topic | invented, so it should say unsupported |
 
-Also: a greeting or "Anything else I can help with?" is judged as a claim, a sentence holding two facts gets one verdict, and `--require` only checks that the words appear, so "no receipt is needed" counts as mentioning the receipt.
+It also treats greetings as claims, gives a two-part sentence a single verdict, and `--require` only looks for the words, so "no receipt is needed" counts as mentioning the receipt.
 
-Trying inputs outside the cases turned up one bug I did fix: "No problem, you can return items within 30 days" came out contradicted, because the polite "no" counted as a negation.
+## What I'd change next
 
-## One thing I'd change
-
-Replace the word-overlap score with an entailment (NLI) model: for each claim, retrieve the closest few reference sentences and ask the model whether they entail it, contradict it or neither. That targets the paraphrase, exception and "purchase" versus "delivery" failures, which no threshold tuning will. I would keep the number check as a hard rule, and replace my made-up labelled answers with real ones from support logs. The measure I would watch is wrong answers marked supported, because that is the costly mistake for a support team.
+I'd swap the word matching for a model that reads the claim next to the closest policy lines and says whether they support it, contradict it or neither. That is what the paraphrase, "unless" and "purchase or delivery" mistakes need, and no amount of tuning the current score will get there. I'd keep the number check as a hard rule, and test the whole thing on real answers from support logs.
