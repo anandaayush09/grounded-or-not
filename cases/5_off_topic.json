@@ -1,0 +1,6 @@
+{
+  "name": "off topic",
+  "reference": "policy.txt",
+  "answer": "Our coffee bar serves great espresso. We have free Wi-Fi for visitors.",
+  "expected": ["OFF_TOPIC", "OFF_TOPIC"]
+}

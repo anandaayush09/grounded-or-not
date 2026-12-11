@@ -1,0 +1,6 @@
+{
+  "name": "contradicts the reference",
+  "reference": "policy.txt",
+  "answer": "You can return items within 60 days of delivery. Shipping fees are always refunded.",
+  "expected": ["CONTRADICTED", "CONTRADICTED"]
+}

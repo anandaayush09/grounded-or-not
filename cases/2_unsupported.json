@@ -1,0 +1,6 @@
+{
+  "name": "unsupported",
+  "reference": "policy.txt",
+  "answer": "Loyalty members can swap items for cash at any of our stores. We also refund the price difference if an item goes on sale later.",
+  "expected": ["UNSUPPORTED", "UNSUPPORTED"]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "supported",
+  "reference": "policy.txt",
+  "answer": "You can return items within 30 days of delivery if you have the original receipt. Refunds are issued to your original payment method within 5 to 7 business days. Without a receipt, you will get store credit.",
+  "expected": ["SUPPORTED", "SUPPORTED", "SUPPORTED"]
+}

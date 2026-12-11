@@ -1,0 +1,8 @@
+{
+  "name": "required fact left out",
+  "reference": "policy.txt",
+  "answer": "You can return items within 30 days.",
+  "required_facts": ["30 days", "original receipt"],
+  "expected": ["SUPPORTED"],
+  "expected_missing": ["original receipt"]
+}

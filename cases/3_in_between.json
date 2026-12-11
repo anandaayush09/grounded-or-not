@@ -1,0 +1,6 @@
+{
+  "name": "in between",
+  "reference": "policy.txt",
+  "answer": "Opened electronics are charged a 15% restocking fee. Final sale items cannot be returned or exchanged for store credit. The restocking fee is waived for loyalty members.",
+  "expected": ["SUPPORTED", "PARTIAL", "UNSUPPORTED"]
+}
