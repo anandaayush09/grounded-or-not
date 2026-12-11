@@ -60,7 +60,7 @@ The thresholds were set with these cases in view, so passing them shows the code
 
 ## Measuring it
 
-Six passing cases say little about how often the checker is wrong, so I labelled 60 more answers by hand: 40 in [eval/dev.jsonl](eval/dev.jsonl) to choose fixes from, and 20 in [eval/holdout.jsonl](eval/holdout.jsonl) only to measure. They are made-up answers written by the same author as the rules, not real customer logs, and the dev set deliberately includes failures I already knew about. The labels were committed before the checker was run on them.
+Six passing cases say little about how often the checker is wrong, so there are 60 more labelled answers: 40 in [eval/dev.jsonl](eval/dev.jsonl) to choose fixes from, and 20 in [eval/holdout.jsonl](eval/holdout.jsonl) only to measure. They are made-up answers, written and labelled alongside the rules, not real customer logs, and the dev set deliberately includes failures I already knew about. The labels were committed before the checker was run on them.
 
 | | Wrong verdicts, before | after | False passes, before | after |
 |---|---|---|---|---|

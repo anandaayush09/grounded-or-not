@@ -1,4 +1,4 @@
-"""Measure the checker against hand-labelled answers and sort its mistakes by cause.
+"""Measure the checker against labelled answers and sort its mistakes by cause.
 
     python evaluate.py         # totals for both sets, each mistake for dev
     python evaluate.py --all   # also list the holdout mistakes
